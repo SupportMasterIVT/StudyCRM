@@ -56,9 +56,9 @@ export default function EmployeeLogin() {
           {loading ? 'Signing in…' : 'Sign In'}
         </button>
         <p className="text-sm mt-3" style={{ textAlign: 'center' }}>
-          Third Agent or Partner? <Link to="/signup/agent-partner">Sign up here</Link>
+          Thirds Agent or Partner? <Link to="/signup/agent-partner">Sign up here</Link>
         </p>
       </form>
-    </div>
+    </div>  
   );
 }
