@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyATW CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="app"></div>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary: #2563EB; --primary-dark: #1D4ED8; --primary-light: #DBEAFE;
+  --secondary: #3B82F6; --accent: #059669; --accent-light: #D1FAE5;
+  --destructive: #DC2626; --destructive-light: #FEE2E2;
+  --warning: #D97706; --warning-light: #FEF3C7;
+  --bg: #F1F5F9; --bg-card: #FFFFFF; --bg-sidebar: #0F172A;
+  --fg: #0F172A; --fg-secondary: #64748B; --fg-muted: #94A3B8;
+  --border: #E2E8F0; --sidebar-fg: #CBD5E1; --sidebar-hover: #1E293B;
+  --sidebar-active: #2563EB; --shadow: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-lg: 0 4px 20px rgba(0,0,0,.1);
+  --radius: 8px; --radius-lg: 12px; --radius-xl: 16px;
+  --nav-w: 240px; --top-h: 56px; --font: 'Inter', system-ui, sans-serif;
+  --transition: 200ms ease;
+}
+[data-theme=dark] {
+  --primary: #60A5FA; --primary-dark: #3B82F6; --primary-light: #1E3A5F;
+  --secondary: #93C5FD; --accent: #34D399; --accent-light: #064E3B;
+  --destructive: #FCA5A5; --destructive-light: #7F1D1D;
+  --warning: #FBD34D; --warning-light: #78350F;
+  --bg: #0F172A; --bg-card: #1E293B; --bg-sidebar: #020617;
+  --fg: #F1F5F9; --fg-secondary: #94A3B8; --fg-muted: #64748B;
+  --border: #334155; --sidebar-fg: #94A3B8; --sidebar-hover: #1E293B;
+  --sidebar-active: #60A5FA; --shadow: 0 1px 3px rgba(0,0,0,.3);
+  --shadow-lg: 0 4px 20px rgba(0,0,0,.4);
+}
+body { font-family: var(--font); background: var(--bg); color: var(--fg); min-height: 100vh; }
+#app { min-height: 100vh; }
+
+/* LOGIN SCREEN */
+.login-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #1E3A5F 0%, #0F172A 50%, #1E3A5F 100%);
+  position: relative; overflow: hidden;
+}
+.login-screen::before {
+  content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(circle at 30% 40%, rgba(37,99,235,.15) 0%, transparent 50%),
+              radial-gradient(circle at 70% 60%, rgba(5,150,105,.1) 0%, transparent 50%);
+  animation: loginBg 20s ease-in-out infinite;
+}
+@keyframes loginBg { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-2%,-2%)} }
+.login-box {
+  position: relative; background: rgba(255,255,255,.05); backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,.1); border-radius: var(--radius-xl);
+  padding: 40px; width: 420px; max-width: 90vw;
+}
+.login-box h1 { color: white; font-size: 1.5rem; text-align: center; margin-bottom: 4px; }
+.login-box .sub { color: rgba(255,255,255,.5); text-align: center; font-size: .875rem; margin-bottom: 32px; }
+.login-tabs { display: flex; gap: 4px; background: rgba(255,255,255,.05); border-radius: var(--radius); padding: 4px; margin-bottom: 24px; }
+.login-tab { flex:1; padding: 10px; border:0; background:transparent; color:rgba(255,255,255,.4); cursor:pointer; border-radius:6px; font-size:.875rem; font-weight:500; transition:var(--transition); font-family:var(--font); }
+.login-tab.active { background: var(--primary); color: white; }
+.login-tab:hover:not(.active) { color: rgba(255,255,255,.8); }
+.login-field { margin-bottom: 16px; }
+.login-field label { display: block; color: rgba(255,255,255,.6); font-size: .75rem; font-weight: 500; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .05em; }
+.login-field input {
+  width: 100%; padding: 12px 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+  border-radius: var(--radius); color: white; font-size: .875rem; font-family: var(--font);
+  transition: var(--transition); outline: none;
+}
+.login-field input:focus { border-color: var(--primary); background: rgba(255,255,255,.08); }
+.login-field input::placeholder { color: rgba(255,255,255,.2); }
+.login-btn {
+  width:100%; padding:12px; background:var(--primary); color:white; border:0; border-radius:var(--radius);
+  font-size:.875rem; font-weight:600; cursor:pointer; transition:var(--transition); font-family:var(--font);
+}
+.login-btn:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,.4); }
+
+/* APP LAYOUT */
+.app-layout { display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--nav-w); background: var(--bg-sidebar); position: fixed; top: 0; left: 0;
+  bottom: 0; z-index: 100; display: flex; flex-direction: column; transition: transform .3s ease;
+}
+.sidebar-header {
+  padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,.06); display: flex;
+  align-items: center; gap: 10px; height: var(--top-h);
+}
+.sidebar-header .logo { width: 28px; height: 28px; background: var(--primary); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: .875rem; }
+.sidebar-header .name { color: white; font-weight: 600; font-size: .875rem; }
+.sidebar-header .badge { font-size: .625rem; background: rgba(255,255,255,.08); color: rgba(255,255,255,.5); padding: 2px 6px; border-radius: 4px; }
+.sidebar-nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
+.nav-section { margin-bottom: 20px; }
+.nav-section-title { font-size: .625rem; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.25); padding: 0 10px; margin-bottom: 6px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 6px;
+  color: var(--sidebar-fg); text-decoration: none; font-size: .8125rem; font-weight: 400;
+  cursor: pointer; transition: var(--transition); border: none; background: transparent;
+  width: 100%; font-family: var(--font); position: relative;
+}
+.nav-item:hover { background: var(--sidebar-hover); color: white; }
+.nav-item.active { background: rgba(37,99,235,.15); color: var(--sidebar-active); font-weight: 500; }
+.nav-item .icon { width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: .875rem; opacity: .7; }
+.nav-item.active .icon { opacity: 1; }
+.nav-item .count {
+  margin-left: auto; background: rgba(255,255,255,.08); padding: 1px 7px; border-radius: 10px;
+  font-size: .6875rem; font-weight: 500;
+}
+.nav-item.active .count { background: rgba(37,99,235,.2); }
+
+.sidebar-footer {
+  padding: 12px 10px; border-top: 1px solid rgba(255,255,255,.06);
+}
+.user-card {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 6px;
+  cursor: pointer; transition: var(--transition);
+}
+.user-card:hover { background: var(--sidebar-hover); }
+.user-avatar {
+  width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-size: .6875rem; font-weight: 600; color: white;
+}
+.user-info { flex: 1; }
+.user-name { color: white; font-size: .8125rem; font-weight: 500; }
+.user-role { color: rgba(255,255,255,.35); font-size: .6875rem; }
+
+/* MAIN CONTENT */
+.main-area { margin-left: var(--nav-w); flex: 1; min-height: 100vh; }
+.topbar {
+  height: var(--top-h); display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; border-bottom: 1px solid var(--border); background: var(--bg-card);
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.topbar-left h2 { font-size: 1rem; font-weight: 600; }
+.topbar-left .breadcrumb { font-size: .8125rem; color: var(--fg-secondary); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.topbar-search {
+  position: relative;
+}
+.topbar-search input {
+  padding: 8px 12px 8px 32px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg); color: var(--fg); font-size: .8125rem; width: 240px;
+  font-family: var(--font); outline: none; transition: var(--transition);
+}
+.topbar-search input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+.topbar-search .icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--fg-muted); font-size: .75rem; }
+.theme-btn {
+  width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg);
+  cursor: pointer; transition: var(--transition); font-size: 1rem;
+}
+.theme-btn:hover { border-color: var(--primary); }
+.notif-btn {
+  width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg);
+  cursor: pointer; transition: var(--transition); position: relative; font-size: 1rem;
+}
+.notif-btn:hover { border-color: var(--primary); }
+.notif-dot {
+  position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: var(--destructive);
+  border-radius: 50%; border: 2px solid var(--bg-card);
+}
+
+/* PAGE CONTENT */
+.page-content { padding: 24px; max-width: 1400px; }
+
+/* STATS GRID */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 18px 20px; transition: var(--transition);
+}
+.stat-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-1px); }
+.stat-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+.stat-icon {
+  width: 36px; height: 36px; border-radius: var(--radius); display: flex;
+  align-items: center; justify-content: center; font-size: 1rem;
+}
+.stat-label { font-size: .75rem; color: var(--fg-secondary); font-weight: 500; }
+.stat-value { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+.stat-change { font-size: .75rem; display: flex; align-items: center; gap: 4px; }
+.stat-change.up { color: var(--accent); }
+.stat-change.down { color: var(--destructive); }
+
+/* SECTION CARD */
+.section-card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  margin-bottom: 24px; overflow: hidden;
+}
+.section-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex;
+  align-items: center; justify-content: space-between;
+}
+.section-header h3 { font-size: .9375rem; font-weight: 600; }
+.section-header .action {
+  font-size: .8125rem; color: var(--primary); cursor: pointer; font-weight: 500;
+  padding: 6px 12px; border-radius: var(--radius); border: none; background: transparent;
+  font-family: var(--font); transition: var(--transition);
+}
+.section-header .action:hover { background: var(--primary-light); }
+.section-body { padding: 0; }
+
+/* DATA TABLE */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  text-align: left; padding: 10px 16px; font-size: .6875rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .05em; color: var(--fg-secondary);
+  border-bottom: 1px solid var(--border); background: var(--bg);
+  white-space: nowrap; cursor: pointer; user-select: none;
+}
+.data-table th:hover { color: var(--fg); }
+.data-table td { padding: 10px 16px; font-size: .8125rem; border-bottom: 1px solid var(--border); }
+.data-table tr { transition: var(--transition); }
+.data-table tbody tr:hover { background: var(--primary-light); cursor: pointer; }
+table tr:last-child td { border-bottom: none; }
+
+/* STATUS BADGE */
+.badge {
+  display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px;
+  font-size: .6875rem; font-weight: 500; gap: 4px;
+}
+.badge-new { background: #DBEAFE; color: #1D4ED8; }
+.badge-contacted { background: #FEF3C7; color: #92400E; }
+.badge-qualified { background: #EDE9FE; color: #5B21B6; }
+.badge-application { background: #E0E7FF; color: #3730A3; }
+.badge-enrolled { background: #D1FAE5; color: #065F46; }
+.badge-lost { background: #F3F4F6; color: #6B7280; }
+.badge-churned { background: #F1F5F9; color: #475569; border: 1px dashed #CBD5E1; }
+[data-theme=dark] .badge-new { background: #1E3A5F; color: #93C5FD; }
+[data-theme=dark] .badge-contacted { background: #78350F; color: #FBD34D; }
+[data-theme=dark] .badge-qualified { background: #3B0764; color: #C4B5FD; }
+[data-theme=dark] .badge-application { background: #1E1B4B; color: #A5B4FC; }
+[data-theme=dark] .badge-enrolled { background: #064E3B; color: #6EE7B7; }
+[data-theme=dark] .badge-lost { background: #27272A; color: #A1A1AA; }
+[data-theme=dark] .badge-churned { background: #1E293B; color: #94A3B8; border-color: #475569; }
+
+/* LEAD DETAIL */
+.detail-panel {
+  position: fixed; top: 0; right: -480px; width: 480px; max-width: 100vw; bottom: 0;
+  background: var(--bg-card); z-index: 200; box-shadow: -4px 0 20px rgba(0,0,0,.15);
+  transition: right .3s ease; display: flex; flex-direction: column;
+}
+.detail-panel.open { right: 0; }
+.detail-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 199; opacity: 0;
+  pointer-events: none; transition: opacity .3s ease;
+}
+.detail-overlay.show { opacity: 1; pointer-events: all; }
+.detail-header {
+  padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex;
+  align-items: center; justify-content: space-between;
+}
+.detail-header h2 { font-size: 1.125rem; font-weight: 600; }
+.detail-close {
+  width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: var(--radius); background: transparent;
+  cursor: pointer; font-size: 1rem; color: var(--fg-secondary); transition: var(--transition);
+}
+.detail-close:hover { background: var(--bg); }
+.detail-body { flex: 1; overflow-y: auto; padding: 24px; }
+.detail-section { margin-bottom: 24px; }
+.detail-section-title {
+  font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--fg-secondary); margin-bottom: 12px;
+}
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.detail-field {}
+.detail-field-label { font-size: .6875rem; color: var(--fg-muted); margin-bottom: 2px; }
+.detail-field-value { font-size: .875rem; font-weight: 500; }
+
+/* TIMELINE */
+.timeline { position: relative; }
+.timeline::before {
+  content: ''; position: absolute; left: 11px; top: 4px; bottom: 4px;
+  width: 2px; background: var(--border);
+}
+.timeline-item { position: relative; padding-left: 36px; padding-bottom: 20px; }
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-dot {
+  position: absolute; left: 4px; top: 4px; width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid var(--primary); background: var(--bg-card); display: flex;
+  align-items: center; justify-content: center; z-index: 1;
+}
+.timeline-dot.inner { border-color: var(--accent); }
+.timeline-dot.outer { border-color: var(--warning); }
+.timeline-time { font-size: .6875rem; color: var(--fg-muted); margin-bottom: 2px; }
+.timeline-title { font-size: .8125rem; font-weight: 500; margin-bottom: 2px; }
+.timeline-desc { font-size: .75rem; color: var(--fg-secondary); }
+
+/* FILTER BAR */
+.filter-bar {
+  display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border);
+  flex-wrap: wrap; align-items: center;
+}
+.filter-btn {
+  padding: 5px 12px; border: 1px solid var(--border); border-radius: 20px;
+  background: transparent; color: var(--fg-secondary); font-size: .75rem; font-weight: 500;
+  cursor: pointer; transition: var(--transition); font-family: var(--font);
+}
+.filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+.filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* PAGINATION */
+.pagination {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-top: 1px solid var(--border);
+}
+.pagination-info { font-size: .75rem; color: var(--fg-secondary); }
+.pagination-pages { display: flex; gap: 4px; }
+.page-btn {
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: var(--radius); background: transparent;
+  color: var(--fg-secondary); font-size: .75rem; cursor: pointer; transition: var(--transition);
+}
+.page-btn:hover { border-color: var(--primary); color: var(--primary); }
+.page-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* FORM ELEMENTS */
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: .8125rem; font-weight: 500; margin-bottom: 6px; }
+.form-input {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg); color: var(--fg); font-size: .8125rem; font-family: var(--font);
+  transition: var(--transition); outline: none;
+}
+.form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+.form-select {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg); color: var(--fg); font-size: .8125rem; font-family: var(--font);
+  transition: var(--transition); outline: none; cursor: pointer;
+}
+.form-select:focus { border-color: var(--primary); }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+  border-radius: var(--radius); font-size: .8125rem; font-weight: 500; cursor: pointer;
+  transition: var(--transition); font-family: var(--font); border: none;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,.3); }
+.btn-secondary { background: var(--bg); color: var(--fg); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--border); }
+.btn-success { background: var(--accent); color: white; }
+.btn-success:hover { background: #047857; }
+.btn-danger { background: var(--destructive); color: white; }
+.btn-danger:hover { background: #B91C1C; }
+.btn-sm { padding: 5px 10px; font-size: .75rem; }
+.btn-lg { padding: 12px 24px; font-size: .875rem; }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 300; display: flex;
+  align-items: center; justify-content: center; opacity: 0; pointer-events: none;
+  transition: opacity .25s ease;
+}
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--bg-card); border-radius: var(--radius-xl); padding: 28px;
+  width: 480px; max-width: 90vw; max-height: 85vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,.2);
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.modal-header h2 { font-size: 1.125rem; font-weight: 600; }
+.modal-close {
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  border: 0; background: var(--bg); border-radius: 50%; cursor: pointer; font-size: .875rem;
+  color: var(--fg-secondary); transition: var(--transition);
+}
+.modal-close:hover { background: var(--border); }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+/* DOCUMENTS GRID */
+.doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; padding: 16px; }
+.doc-card {
+  border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px;
+  text-align: center; cursor: pointer; transition: var(--transition);
+}
+.doc-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); border-color: var(--primary); }
+.doc-icon { width: 40px; height: 40px; background: var(--primary-light); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 1.25rem; }
+.doc-name { font-size: .8125rem; font-weight: 500; margin-bottom: 4px; }
+.doc-meta { font-size: .6875rem; color: var(--fg-muted); }
+
+/* STUDENT VIEW - DIFFERENT AESTHETIC */
+.student-layout { min-height: 100vh; background: linear-gradient(135deg, #667eea15 0%, #764ba210 100%); }
+.student-header {
+  background: white; border-bottom: 1px solid var(--border); padding: 16px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+[data-theme=dark] .student-header { background: var(--bg-card); }
+.student-hero {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 60px 24px; text-align: center; color: white;
+}
+.student-hero h1 { font-size: 2rem; font-weight: 700; margin-bottom: 8px; }
+.student-hero p { opacity: .8; font-size: 1rem; max-width: 500px; margin: 0 auto; }
+.student-content { padding: 24px; max-width: 1000px; margin: 0 auto; }
+
+/* HAMBURGER */
+.sidebar-toggle {
+  display: none; width: 34px; height: 34px; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: var(--radius); background: transparent;
+  cursor: pointer; font-size: 1rem; color: var(--fg);
+}
+
+/* Empty state */
+.empty-state { text-align: center; padding: 48px 24px; }
+.empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; opacity: .5; }
+.empty-state h3 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+.empty-state p { font-size: .8125rem; color: var(--fg-secondary); }
+
+/* RESPONSIVE */
+@media(max-width:768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-toggle { display: flex; }
+  .main-area { margin-left: 0; }
+  .page-content { padding: 16px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .detail-panel { width: 100vw; right: -100vw; }
+  .topbar-search input { width: 160px; }
+  .data-table { font-size: .75rem; }
+  .data-table th, .data-table td { padding: 8px 10px; }
+  .doc-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
+@media(max-width:480px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .login-box { padding: 24px; }
+}
+</style>
+<script>
+// ============= DATA =============
+const LEADS = [
+  { id:1, name:'Priya Sharma', phone:'+91 98765 43210', email:'priya.s@email.com', source:'WordPress', status:'new', counselor:'Ananya Gupta', lastContact:'2026-07-22', nextFollowup:'2026-07-26', country:'Canada', course:'Business Management', intake:'Jan 2027' },
+  { id:2, name:'Arjun Patel', phone:'+91 87654 32109', email:'arjun.p@email.com', source:'WordPress', status:'contacted', counselor:'Ananya Gupta', lastContact:'2026-07-23', nextFollowup:'2026-07-25', country:'UK', course:'Data Science', intake:'Sep 2026' },
+  { id:3, name:'Kavita Reddy', phone:'+91 76543 21098', email:'kavita.r@email.com', source:'Student Portal', status:'qualified', counselor:'Rahul Verma', lastContact:'2026-07-21', nextFollowup:'2026-07-27', country:'Australia', course:'Civil Engineering', intake:'Feb 2027' },
+  { id:4, name:'Vikram Singh', phone:'+91 65432 10987', email:'vikram.s@email.com', source:'WordPress', status:'application', counselor:'Rahul Verma', lastContact:'2026-07-24', nextFollowup:'2026-07-28', country:'Canada', course:'Computer Science', intake:'Jan 2027' },
+  { id:5, name:'Meera Joshi', phone:'+91 54321 09876', email:'meera.j@email.com', source:'WordPress', status:'enrolled', counselor:'Priya Mehta', lastContact:'2026-07-20', nextFollowup:null, country:'UK', course:'MBA', intake:'Sep 2026' },
+  { id:6, name:'Rohan Desai', phone:'+91 43210 98765', email:'rohan.d@email.com', source:'CSV Import', status:'new', counselor:'Unassigned', lastContact:null, nextFollowup:'2026-07-26', country:'Australia', course:'Architecture', intake:'Feb 2027' },
+  { id:7, name:'Sneha Kapoor', phone:'+91 32109 87654', email:'sneha.k@email.com', source:'Student Portal', status:'contacted', counselor:'Priya Mehta', lastContact:'2026-07-24', nextFollowup:'2026-07-26', country:'USA', course:'Biotechnology', intake:'Jan 2027' },
+  { id:8, name:'Aditya Nair', phone:'+91 21098 76543', email:'aditya.n@email.com', source:'WordPress', status:'qualified', counselor:'Ananya Gupta', lastContact:'2026-07-22', nextFollowup:'2026-07-25', country:'Canada', course:'Mechanical Engineering', intake:'Sep 2026' },
+  { id:9, name:'Deepika Gupta', phone:'+91 10987 65432', email:'deepika.g@email.com', source:'WordPress', status:'lost', counselor:'Rahul Verma', lastContact:'2026-07-18', nextFollowup:null, country:'UK', course:'Finance', intake:'Sep 2026' },
+  { id:10, name:'Karan Malhotra', phone:'+91 99887 76655', email:'karan.m@email.com', source:'Student Portal', status:'churned', counselor:'Ananya Gupta', lastContact:'2026-07-10', nextFollowup:null, country:'Australia', course:'IT', intake:'Feb 2027' },
+];
+const COUNSELORS = [
+  { id:1, name:'Ananya Gupta', email:'ananya@studyatw.com', phone:'+91 98765 00001', role:'Counselor', leads:4, active:true, isTrainee:false },
+  { id:2, name:'Rahul Verma', email:'rahul@studyatw.com', phone:'+91 98765 00002', role:'Counselor', leads:3, active:true, isTrainee:false },
+  { id:3, name:'Priya Mehta', email:'priya@studyatw.com', phone:'+91 98765 00003', role:'Counselor', leads:2, active:true, isTrainee:false },
+  { id:4, name:'Amit Kumar', email:'amit@studyatw.com', phone:'+91 98765 00004', role:'Admin', leads:0, active:true, isTrainee:false },
+  { id:5, name:'Neha Singh', email:'neha@studyatw.com', phone:'+91 98765 00005', role:'Trainee', leads:0, active:true, isTrainee:true },
+];
+const DOCS = [
+  { id:1, name:'Study in Canada Guide', category:'Canada', pages:24, downloads:145 },
+  { id:2, name:'UK University Handbook', category:'UK', pages:36, downloads:98 },
+  { id:3, name:'Australia Visa Checklist', category:'Australia', pages:12, downloads:212 },
+  { id:4, name:'USA Student Visa Guide', category:'USA', pages:18, downloads:67 },
+  { id:5, name:'Scholarship Opportunities', category:'General', pages:28, downloads:189 },
+  { id:6, name:'IELTS Preparation Tips', category:'General', pages:16, downloads:256 },
+];
+const ACTIVITIES = [
+  { type:'call', title:'Call with Priya Sharma', desc:'Discussed program options for Canada. Student interested in Business Management.', time:'2 hours ago', user:'Ananya Gupta' },
+  { type:'note', title:'Follow-up note — Arjun Patel', desc:'Sent course brochure via email. Follow up next week.', time:'4 hours ago', user:'Ananya Gupta' },
+  { type:'status', title:'Vikram Singh moved to Application', desc:'Application started for Computer Science at UBC.', time:'1 day ago', user:'Rahul Verma' },
+  { type:'call', title:'Call with Sneha Kapoor', desc:'Introductory call. Discussed study options in USA.', time:'1 day ago', user:'Priya Mehta' },
+  { type:'note', title:'Follow-up note — Kavita Reddy', desc:'Shared university rankings. Student wants to shortlist.', time:'2 days ago', user:'Rahul Verma' },
+];
+const NOTIFICATIONS = [
+  { text:'Follow-up due: Arjun Patel today', time:'5m ago', type:'warning' },
+  { text:'New lead assigned: Rohan Desai', time:'1h ago', type:'info' },
+  { text:'Karan Malhotra moved to churned', time:'3h ago', type:'neutral' },
+  { text:'Vikram Singh started application', time:'1d ago', type:'success' },
+];
+
+// ============= STATE =============
+let state = {
+  loggedIn: false,
+  portal: null,
+  userName: '',
+  userRole: '',
+  currentPage: 'dashboard',
+  selectedLead: null,
+  detailOpen: false,
+  modalOpen: null,
+  theme: localStorage.getItem('theme') || 'light',
+  sidebarOpen: false,
+  notifOpen: false,
+  leadsFilter: 'all',
+  leadSearch: '',
+};
+
+// ============= RENDER =============
+function render() {
+  const app = document.getElementById('app');
+  if (!state.loggedIn) { app.innerHTML = renderLogin(); }
+  else if (state.portal === 'student') { app.innerHTML = renderStudentApp(); }
+  else { app.innerHTML = renderApp(); }
+  attachEvents();
+}
+
+function renderLogin() {
+  return `
+    <div class="login-screen">
+      <div class="login-box">
+        <h1>StudyATW CRM</h1>
+        <p class="sub">Sign in to your portal</p>
+        <div class="login-tabs" id="loginTabs">
+          <button class="login-tab active" data-portal="admin">Admin</button>
+          <button class="login-tab" data-portal="counselor">Counselor</button>
+          <button class="login-tab" data-portal="student">Student</button>
+        </div>
+        <form id="loginForm">
+          <div class="login-field">
+            <label>Email</label>
+            <input type="email" id="loginEmail" placeholder="you@studyatw.com" value="admin@studyatw.com" required>
+          </div>
+          <div class="login-field">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="••••••••" value="password" required>
+          </div>
+          <button type="submit" class="login-btn">Sign In</button>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+function renderApp() {
+  const isAdmin = state.portal === 'admin';
+  const p = state.currentPage;
+  return `
+    <div class="app-layout">
+      <div class="sidebar ${state.sidebarOpen?'open':''}" id="sidebar">
+        <div class="sidebar-header">
+          <div class="logo">S</div>
+          <div><div class="name">StudyATW</div><div class="badge">CRM v1.0</div></div>
+        </div>
+        <nav class="sidebar-nav">
+          ${navSection('Main', [
+            {icon:'&#9632;', label:'Dashboard', page:'dashboard', count:'6'},
+            {icon:'&#9679;', label:'Leads', page:'leads', count:'10'},
+            {icon:'&#9670;', label:'Applications', page:'applications', count:'4'},
+            {icon:'&#9641;', label:'Documents', page:'documents', count:'6'},
+          ])}
+          ${isAdmin ? navSection('Management', [
+            {icon:'&#9783;', label:'Counselors', page:'counselors', count:'5'},
+            {icon:'&#9776;', label:'Reports', page:'reports'},
+          ]) : ''}
+          ${isAdmin ? navSection('Admin', [
+            {icon:'&#9881;', label:'Settings', page:'settings'},
+          ]) : ''}
+        </nav>
+        <div class="sidebar-footer">
+          <div class="user-card" onclick="handleLogout()">
+            <div class="user-avatar" style="background:${isAdmin?'#DC2626':'#2563EB'}">${state.userName[0]}</div>
+            <div class="user-info">
+              <div class="user-name">${state.userName}</div>
+              <div class="user-role">${state.userRole}</div>
+            </div>
+            <span style="color:rgba(255,255,255,.3);font-size:.75rem;">&#9881;</span>
+          </div>
+        </div>
+      </div>
+      <div class="main-area">
+        <div class="topbar">
+          <div class="topbar-left">
+            <button class="sidebar-toggle" onclick="toggleSidebar()">&#9776;</button>
+            <h2>${pageTitle(p)}</h2>
+          </div>
+          <div class="topbar-right">
+            <div class="topbar-search">
+              <span class="icon">&#128269;</span>
+              <input type="text" placeholder="Search leads..." value="${state.leadSearch}" oninput="state.leadSearch=this.value;render()">
+            </div>
+            <div class="notif-btn" onclick="toggleNotif()" style="position:relative;" id="notifBtn">
+              &#128276;
+              <span class="notif-dot"></span>
+            </div>
+            <button class="theme-btn" onclick="toggleTheme()">${state.theme==='dark'?'&#9789;':'&#9790;'}</button>
+          </div>
+        </div>
+        <div class="page-content" id="pageContent">
+          ${renderPage(p)}
+        </div>
+      </div>
+    </div>
+    <div class="detail-overlay ${state.detailOpen?'show':''}" onclick="closeDetail()"></div>
+    <div class="detail-panel ${state.detailOpen?'open':''}" id="detailPanel">
+      ${state.selectedLead ? renderLeadDetail(state.selectedLead) : ''}
+    </div>
+    <div class="modal-overlay ${state.modalOpen?'show':''}" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal">${state.modalOpen === 'import' ? renderImportModal() : state.modalOpen === 'counselor' ? renderCounselorModal() : ''}</div>
+    </div>
+  `;
+}
+
+function navSection(title, items) {
+  return `
+    <div class="nav-section">
+      <div class="nav-section-title">${title}</div>
+      ${items.map(i => `
+        <button class="nav-item ${state.currentPage===i.page?'active':''}" onclick="navigate('${i.page}')">
+          <span class="icon">${i.icon}</span>
+          ${i.label}
+          ${i.count ? `<span class="count">${i.count}</span>` : ''}
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function pageTitle(page) {
+  const t = { dashboard:'Dashboard', leads:'Leads', applications:'Applications', documents:'Documents', counselors:'Counselors', reports:'Reports', settings:'Settings' };
+  return t[page] || 'Dashboard';
+}
+
+function renderPage(page) {
+  switch(page) {
+    case 'dashboard': return renderDashboard();
+    case 'leads': return renderLeads();
+    case 'applications': return renderApplications();
+    case 'documents': return renderDocuments();
+    case 'counselors': return renderCounselors();
+    case 'reports': return renderReports();
+    case 'settings': return renderSettings();
+    default: return renderDashboard();
+  }
+}
+
+// ============= PAGES =============
+
+function renderDashboard() {
+  const isAdmin = state.portal === 'admin';
+  const total = LEADS.length;
+  const newL = LEADS.filter(l=>l.status==='new').length;
+  const contacted = LEADS.filter(l=>l.status==='contacted').length;
+  const enrolled = LEADS.filter(l=>l.status==='enrolled').length;
+  return `
+    <div class="stats-grid">
+      ${statCard('#2563EB', 'Total Leads', total, '12%', 'up')}
+      ${statCard('#D97706', 'Needs Contact', newL+contacted, '8%', 'up')}
+      ${statCard('#059669', 'Enrolled', enrolled, '5%', 'up')}
+      ${statCard('#DC2626', 'Lost/Churned', LEADS.filter(l=>l.status==='lost'||l.status==='churned').length, '3%', 'down')}
+    </div>
+    ${isAdmin ? `
+    <div class="stats-grid" style="margin-top:-8px">
+      ${statCard('#7C3AED', 'Counselors', COUNSELORS.filter(c=>c.active&&!c.isTrainee).length, '0%', 'up')}
+      ${statCard('#EC4899', 'Conversion Rate', '42%', '6%', 'up')}
+      ${statCard('#14B8A6', 'Avg Response', '2.4h', '18%', 'up')}
+      ${statCard('#F97316', 'Docs Downloaded', DOCS.reduce((a,d)=>a+d.downloads,0), '22%', 'up')}
+    </div>` : `
+    <div class="stats-grid" style="margin-top:-8px">
+      ${statCard('#7C3AED', 'My Leads', LEADS.filter(l=>l.counselor===state.userName).length, '2', 'up')}
+      ${statCard('#F97316', 'Due Today', '3', '1', 'up')}
+      ${statCard('#14B8A6', 'Calls This Week', '12', '4', 'up')}
+    </div>`}
+    <div class="section-card">
+      <div class="section-header">
+        <h3>Recent Activity</h3>
+        <button class="action">View All</button>
+      </div>
+      <div class="section-body" style="padding:16px">
+        <div class="timeline">
+          ${ACTIVITIES.map(a => `
+            <div class="timeline-item">
+              <div class="timeline-dot ${a.type==='call'?'outer':a.type==='status'?'inner':''}"></div>
+              <div class="timeline-time">${a.time} by ${a.user}</div>
+              <div class="timeline-title">${a.title}</div>
+              <div class="timeline-desc">${a.desc}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-header">
+        <h3>Pipeline Overview</h3>
+        <button class="action">Details</button>
+      </div>
+      <div class="section-body" style="padding:16px">
+        <div style="display:flex;gap:0;height:32px;border-radius:6px;overflow:hidden">
+          ${pipeSeg('new', LEADS.filter(l=>l.status==='new').length, total, '#3B82F6')}
+          ${pipeSeg('contacted', LEADS.filter(l=>l.status==='contacted').length, total, '#F59E0B')}
+          ${pipeSeg('qualified', LEADS.filter(l=>l.status==='qualified').length, total, '#8B5CF6')}
+          ${pipeSeg('application', LEADS.filter(l=>l.status==='application').length, total, '#6366F1')}
+          ${pipeSeg('enrolled', LEADS.filter(l=>l.status==='enrolled').length, total, '#10B981')}
+          ${pipeSeg('lost/churned', LEADS.filter(l=>l.status==='lost'||l.status==='churned').length, total, '#6B7280')}
+        </div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:.75rem">
+          ${pipeLegend('#3B82F6','New',LEADS.filter(l=>l.status==='new').length)}
+          ${pipeLegend('#F59E0B','Contacted',LEADS.filter(l=>l.status==='contacted').length)}
+          ${pipeLegend('#8B5CF6','Qualified',LEADS.filter(l=>l.status==='qualified').length)}
+          ${pipeLegend('#6366F1','Application',LEADS.filter(l=>l.status==='application').length)}
+          ${pipeLegend('#10B981','Enrolled',LEADS.filter(l=>l.status==='enrolled').length)}
+          ${pipeLegend('#6B7280','Lost/Churned',LEADS.filter(l=>l.status==='lost'||l.status==='churned').length)}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function statCard(color, label, value, change, dir) {
+  const icons = { 'Total Leads':'&#9632;','Needs Contact':'&#9993;','Enrolled':'&#10003;','Lost/Churned':'&#9888;','Counselors':'&#9783;','Conversion Rate':'&#37;','Avg Response':'&#9201;','Docs Downloaded':'&#128196;','My Leads':'&#9679;','Due Today':'&#9200;','Calls This Week':'&#128222;' };
+  return `
+    <div class="stat-card">
+      <div class="stat-header">
+        <div class="stat-icon" style="background:${color}15;color:${color}">${icons[label]||'&#9632;'}</div>
+        <span class="stat-change ${dir}">${dir==='up'?'&#8593;':'&#8595;'} ${change}</span>
+      </div>
+      <div class="stat-label">${label}</div>
+      <div class="stat-value">${value}</div>
+    </div>
+  `;
+}
+
+function pipeSeg(label, count, total, color) {
+  const pct = total ? (count/total*100) : 0;
+  return `<div style="background:${color};width:${pct}%;min-width:${count?0:0}px;display:flex;align-items:center;justify-content:center;font-size:.625rem;color:white;font-weight:600;transition:width .3s">${pct>8?count:''}</div>`;
+}
+function pipeLegend(color, label, count) {
+  return `<span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:${color}"></span>${label} (${count})</span>`;
+}
+
+function renderLeads() {
+  const statuses = ['all','new','contacted','qualified','application','enrolled','lost','churned'];
+  let filtered = [...LEADS];
+  if (state.leadsFilter !== 'all') filtered = filtered.filter(l => l.status === state.leadsFilter);
+  if (state.leadSearch) {
+    const s = state.leadSearch.toLowerCase();
+    filtered = filtered.filter(l => l.name.toLowerCase().includes(s) || l.email.toLowerCase().includes(s) || l.phone.includes(s));
+  }
+  return `
+    <div class="section-card">
+      <div class="section-header">
+        <h3>All Leads</h3>
+        <div style="display:flex;gap:8px">
+          ${state.portal==='admin' ? '<button class="btn btn-primary btn-sm" onclick="openModal(\'import\')">+ Import CSV</button>' : ''}
+          <button class="btn btn-secondary btn-sm">+ Add Lead</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        ${statuses.map(s => `
+          <button class="filter-btn ${state.leadsFilter===s?'active':''}" onclick="filterLeads('${s}')">${s.charAt(0).toUpperCase()+s.slice(1)}</button>
+        `).join('')}
+      </div>
+      <div class="section-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Contact</th>
+              <th>Source</th>
+              <th>Status</th>
+              <th>Counselor</th>
+              <th>Last Contact</th>
+              <th>Next Follow-up</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.length ? filtered.map(l => `
+              <tr onclick="openLeadDetail(${l.id})">
+                <td><strong>${l.name}</strong></td>
+                <td style="font-size:.75rem">${l.phone}<br><span style="color:var(--fg-muted)">${l.email}</span></td>
+                <td>${l.source}</td>
+                <td>${badge(l.status)}</td>
+                <td>${l.counselor}</td>
+                <td>${l.lastContact||'—'}</td>
+                <td>${l.nextFollowup||'—'}</td>
+              </tr>
+            `).join('') : `<tr><td colspan="7"><div class="empty-state"><div class="icon">&#128270;</div><h3>No leads found</h3><p>Try adjusting your filters</p></div></td></tr>`}
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span class="pagination-info">Showing ${filtered.length} of ${LEADS.length} leads</span>
+        <div class="pagination-pages">
+          <button class="page-btn">&#8592;</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <button class="page-btn">&#8594;</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function badge(status) {
+  const m = { new:'badge-new', contacted:'badge-contacted', qualified:'badge-qualified', application:'badge-application', enrolled:'badge-enrolled', lost:'badge-lost', churned:'badge-churned' };
+  return `<span class="badge ${m[status]||'badge-new'}">${status.charAt(0).toUpperCase()+status.slice(1)}</span>`;
+}
+
+function renderLeadDetail(lead) {
+  return `
+    <div class="detail-header">
+      <h2>Lead Detail</h2>
+      <button class="detail-close" onclick="closeDetail()">&#10005;</button>
+    </div>
+    <div class="detail-body">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+        <div class="user-avatar" style="width:40px;height:40px;font-size:.875rem;background:var(--primary)">${lead.name[0]}</div>
+        <div>
+          <div style="font-size:1.125rem;font-weight:600">${lead.name}</div>
+          <div>${badge(lead.status)} <span style="font-size:.75rem;color:var(--fg-secondary);margin-left:6px">${lead.source}</span></div>
+        </div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">Contact Information</div>
+        <div class="detail-grid">
+          <div class="detail-field">
+            <div class="detail-field-label">Phone</div>
+            <div class="detail-field-value">${lead.phone}</div>
+          </div>
+          <div class="detail-field">
+            <div class="detail-field-label">Email</div>
+            <div class="detail-field-value">${lead.email}</div>
+          </div>
+        </div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">Interest</div>
+        <div class="detail-grid">
+          <div class="detail-field">
+            <div class="detail-field-label">Country</div>
+            <div class="detail-field-value">${lead.country}</div>
+          </div>
+          <div class="detail-field">
+            <div class="detail-field-label">Course</div>
+            <div class="detail-field-value">${lead.course}</div>
+          </div>
+          <div class="detail-field">
+            <div class="detail-field-label">Intake</div>
+            <div class="detail-field-value">${lead.intake}</div>
+          </div>
+          <div class="detail-field">
+            <div class="detail-field-label">Counselor</div>
+            <div class="detail-field-value">${lead.counselor}</div>
+          </div>
+        </div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">Actions</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm">&#128222; Call</button>
+          <button class="btn btn-success btn-sm">&#9993; Email</button>
+          <button class="btn btn-secondary btn-sm">&#9998; Edit</button>
+          <button class="btn btn-secondary btn-sm">&#8594; Move Status</button>
+          ${lead.status !== 'lost' ? '<button class="btn btn-danger btn-sm">&#9888; Mark Lost</button>' : ''}
+        </div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">Activity Timeline</div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot outer"></div>
+            <div class="timeline-time">Today, 10:30 AM</div>
+            <div class="timeline-title">Call logged</div>
+            <div class="timeline-desc">Discussed course options. Student confirmed interest.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-time">Yesterday, 3:15 PM</div>
+            <div class="timeline-title">Status changed to ${lead.status}</div>
+            <div class="timeline-desc">Pipeline progress updated by ${lead.counselor}</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot inner"></div>
+            <div class="timeline-time">3 days ago</div>
+            <div class="timeline-title">Follow-up logged</div>
+            <div class="timeline-desc">Sent university brochure. Next follow-up: ${lead.nextFollowup||'TBD'}</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot inner"></div>
+            <div class="timeline-time">5 days ago</div>
+            <div class="timeline-title">Lead created from ${lead.source}</div>
+            <div class="timeline-desc">Inbound lead automatically assigned to ${lead.counselor}</div>
+          </div>
+        </div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">Log Follow-up</div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea class="form-input" rows="3" placeholder="Add notes about this interaction..." style="resize:vertical"></textarea>
+        </div>
+        <div class="detail-grid">
+          <div class="form-group">
+            <label>Next Follow-up</label>
+            <input class="form-input" type="date" value="${lead.nextFollowup||''}">
+          </div>
+          <div class="form-group">
+            <label>Type</label>
+            <select class="form-select">
+              <option>Call</option>
+              <option>Email</option>
+              <option>Meeting</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary">Save Follow-up</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderApplications() {
+  const apps = LEADS.filter(l => ['qualified','application','enrolled'].includes(l.status));
+  return `
+    <div class="section-card">
+      <div class="section-header">
+        <h3>Applications</h3>
+        <button class="action">+ New Application</button>
+      </div>
+      <div class="section-body">
+        <table class="data-table">
+          <thead>
+            <tr><th>Student</th><th>Country</th><th>University</th><th>Course</th><th>Intake</th><th>Status</th><th>Progress</th></tr>
+          </thead>
+          <tbody>
+            ${apps.map(a => `
+              <tr>
+                <td><strong>${a.name}</strong></td>
+                <td>${a.country}</td>
+                <td>${a.country==='Canada'?'UBC':a.country==='UK'?'Oxford':a.country==='Australia'?'UniMelb':'Harvard'}</td>
+                <td>${a.course}</td>
+                <td>${a.intake}</td>
+                <td>${badge(a.status)}</td>
+                <td><div style="width:100px;height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div style="width:${a.status==='enrolled'?100:a.status==='application'?65:a.status==='qualified'?35:0}%;height:100%;background:var(--primary);border-radius:3px;transition:width.3s"></div></div></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderDocuments() {
+  return `
+    <div class="section-card">
+      <div class="section-header">
+        <h3>Document Library</h3>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary btn-sm">Filter</button>
+          ${state.portal==='admin' ? '<button class="btn btn-primary btn-sm">+ Upload</button>' : ''}
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="doc-grid">
+          ${DOCS.map(d => `
+            <div class="doc-card">
+              <div class="doc-icon">&#128196;</div>
+              <div class="doc-name">${d.name}</div>
+              <div class="doc-meta">${d.pages} pages &middot; ${d.downloads} downloads</div>
+              <div style="margin-top:8px"><span class="badge badge-new">${d.category}</span></div>
+              <button class="btn btn-primary btn-sm" style="margin-top:10px;width:100%">&#8681; Download</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCounselors() {
+  if (state.portal !== 'admin') return '<div class="empty-state"><div class="icon">&#128274;</div><h3>Access Restricted</h3><p>Admin access required</p></div>';
+  return `
+    <div class="section-card">
+      <div class="section-header">
+        <h3>Counselor Management</h3>
+        <button class="btn btn-primary btn-sm" onclick="openModal('counselor')">+ Add Counselor</button>
+      </div>
+      <div class="section-body">
+        <table class="data-table">
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Leads</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            ${COUNSELORS.map(c => `
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:8px"><div class="user-avatar" style="width:24px;height:24px;font-size:.625rem;background:${c.role==='Admin'?'#DC2626':c.isTrainee?'#8B5CF6':'#2563EB'}">${c.name[0]}</div><strong>${c.name}</strong></div></td>
+                <td>${c.email}</td>
+                <td>${c.phone}</td>
+                <td>${c.role}</td>
+                <td>${c.leads}</td>
+                <td>${c.active ? '<span style="color:var(--accent)">&#9679; Active</span>' : '<span style="color:var(--fg-muted)">&#9679; Inactive</span>'}</td>
+                <td><div style="display:flex;gap:4px">${c.role!=='Admin'?'<button class="btn btn-secondary btn-sm">Edit</button><button class="btn btn-danger btn-sm">Deactivate</button>':'<span style="font-size:.75rem;color:var(--fg-muted)">—</span>'}</div></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderReports() {
+  if (state.portal !== 'admin') return '<div class="empty-state"><div class="icon">&#128274;</div><h3>Access Restricted</h3><p>Admin access required</p></div>';
+  return `
+    <div class="stats-grid">
+      ${statCard('#8B5CF6','Total Conversions','42','15%','up')}
+      ${statCard('#2563EB','Leads by Source','WordPress: 7','Student: 2','up')}
+      ${statCard('#059669','Avg. Days to Enroll','34','12%','up')}
+      ${statCard('#F97316','Top Country','Canada (35%)','—','up')}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="section-card">
+        <div class="section-header"><h3>Conversion by Counselor</h3></div>
+        <div class="section-body" style="padding:16px">
+          ${COUNSELORS.filter(c=>!c.isTrainee&&c.role!=='Admin').map(c => {
+            const totalL = LEADS.filter(l=>l.counselor===c.name).length;
+            const enrolledL = LEADS.filter(l=>l.counselor===c.name&&l.status==='enrolled').length;
+            const rate = totalL ? Math.round(enrolledL/totalL*100) : 0;
+            return `
+              <div style="margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;font-size:.8125rem;margin-bottom:4px">
+                  <span>${c.name}</span><span>${rate}% (${enrolledL}/${totalL})</span>
+                </div>
+                <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+                  <div style="width:${rate}%;height:100%;background:var(--primary);border-radius:3px"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-header"><h3>Lead Source Breakdown</h3></div>
+        <div class="section-body" style="padding:16px">
+          ${['WordPress','Student Portal','CSV Import'].map(src => {
+            const count = LEADS.filter(l=>l.source===src).length;
+            const pct = Math.round(count/LEADS.length*100);
+            return `
+              <div style="margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;font-size:.8125rem;margin-bottom:4px">
+                  <span>${src}</span><span>${count} (${pct}%)</span>
+                </div>
+                <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+                  <div style="width:${pct}%;height:100%;background:${src==='WordPress'?'#3B82F6':src==='Student Portal'?'#8B5CF6':'#F97316'};border-radius:3px"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-header"><h3>Export Data</h3></div>
+      <div class="section-body" style="padding:16px">
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-secondary">&#8681; Export Leads (CSV)</button>
+          <button class="btn btn-secondary">&#8681; Export Conversions (CSV)</button>
+          <button class="btn btn-secondary">&#8681; Export Counselor Report (CSV)</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSettings() {
+  return `
+    <div class="section-card">
+      <div class="section-header"><h3>CRM Settings</h3></div>
+      <div class="section-body" style="padding:20px">
+        <div class="form-group">
+          <label>Lead Assignment Mode</label>
+          <select class="form-select" style="max-width:300px">
+            <option selected>Manual Assignment</option>
+            <option disabled>Auto Round-Robin (v2)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Churn Threshold (calls without progress)</label>
+          <input class="form-input" style="max-width:100px" type="number" value="10">
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;gap:8px">
+          <input type="checkbox" id="emailNotif" checked> <label for="emailNotif">Email notifications on new lead</label>
+        </div>
+        <div style="margin-top:16px">
+          <button class="btn btn-primary">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderImportModal() {
+  return `
+    <div class="modal-header">
+      <h2>Import Leads</h2>
+      <button class="modal-close" onclick="closeModal()">&#10005;</button>
+    </div>
+    <p style="font-size:.875rem;color:var(--fg-secondary);margin-bottom:16px">Upload a CSV or Excel file to bulk import leads. Preview before committing.</p>
+    <div style="border:2px dashed var(--border);border-radius:var(--radius-lg);padding:32px;text-align:center;cursor:pointer;transition:var(--transition)" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor=''">
+      <div style="font-size:2rem;margin-bottom:8px;opacity:.5">&#128194;</div>
+      <p style="font-weight:500;margin-bottom:4px">Drop your file here or click to browse</p>
+      <p style="font-size:.75rem;color:var(--fg-muted)">Supports .csv and .xlsx files</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" disabled>Preview Import</button>
+    </div>
+  `;
+}
+
+function renderCounselorModal() {
+  return `
+    <div class="modal-header">
+      <h2>Add Counselor</h2>
+      <button class="modal-close" onclick="closeModal()">&#10005;</button>
+    </div>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input class="form-input" placeholder="e.g. Rohan Mehta">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input class="form-input" type="email" placeholder="rohan@studyatw.com">
+    </div>
+    <div class="form-group">
+      <label>Phone</label>
+      <input class="form-input" placeholder="+91 98765 00000">
+    </div>
+    <div class="detail-grid">
+      <div class="form-group">
+        <label>Role</label>
+        <select class="form-select">
+          <option>Counselor</option>
+          <option>Admin</option>
+          <option>Trainee</option>
+        </select>
+      </div>
+      <div class="form-group" style="display:flex;align-items:flex-end;gap:8px">
+        <input type="checkbox" id="trainee"> <label for="trainee">Trainee (access churned leads)</label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary">Create Counselor</button>
+    </div>
+  `;
+}
+
+// ============= STUDENT PORTAL =============
+
+function renderStudentApp() {
+  return `
+    <div class="student-layout">
+      <div class="student-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:32px;height:32px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700">S</div>
+          <span style="font-weight:600">StudyATW</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-size:.8125rem;color:var(--fg-secondary)">${state.userName}</span>
+          <button class="theme-btn" onclick="toggleTheme()">${state.theme==='dark'?'&#9789;':'&#9790;'}</button>
+          <button class="btn btn-secondary btn-sm" onclick="handleLogout()">Logout</button>
+        </div>
+      </div>
+      <div class="student-hero">
+        <h1>Welcome, ${state.userName.split(' ')[0]}!</h1>
+        <p>Explore brochures, guides, and resources for your study abroad journey.</p>
+        <div style="margin-top:20px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <button class="btn" style="background:rgba(255,255,255,.2);color:white;border:1px solid rgba(255,255,255,.3)" onclick="filterDocs('all')">All Resources</button>
+          <button class="btn" style="background:rgba(255,255,255,.2);color:white;border:1px solid rgba(255,255,255,.3)" onclick="filterDocs('Canada')">Canada</button>
+          <button class="btn" style="background:rgba(255,255,255,.2);color:white;border:1px solid rgba(255,255,255,.3)" onclick="filterDocs('UK')">UK</button>
+          <button class="btn" style="background:rgba(255,255,255,.2);color:white;border:1px solid rgba(255,255,255,.3)" onclick="filterDocs('Australia')">Australia</button>
+          <button class="btn" style="background:rgba(255,255,255,.2);color:white;border:1px solid rgba(255,255,255,.3)" onclick="filterDocs('USA')">USA</button>
+        </div>
+      </div>
+      <div class="student-content">
+        <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
+          <h2 style="font-size:1.25rem;font-weight:600">Browse Resources</h2>
+          <div class="topbar-search"><span class="icon">&#128269;</span><input type="text" placeholder="Search documents..." style="width:200px" oninput="studentSearch(this.value)"></div>
+        </div>
+        <div class="doc-grid">
+          ${DOCS.map(d => `
+            <div class="doc-card">
+              <div class="doc-icon" style="background:linear-gradient(135deg,#667eea20,#764ba220);font-size:1.5rem">&#128214;</div>
+              <div class="doc-name">${d.name}</div>
+              <div class="doc-meta">${d.pages} pages</div>
+              <div style="margin-top:8px"><span class="badge badge-contacted">${d.category}</span></div>
+              <button class="btn btn-primary btn-sm" style="margin-top:10px;width:100%;background:linear-gradient(135deg,#667eea,#764ba2);border:0">&#8681; Download</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============= ACTIONS =============
+
+function handleLogin(e) {
+  e.preventDefault();
+  const tab = document.querySelector('.login-tab.active');
+  state.portal = tab.dataset.portal;
+  state.userName = state.portal==='admin' ? 'Amit Kumar' : state.portal==='counselor' ? 'Ananya Gupta' : 'Priya Sharma';
+  state.userRole = state.portal==='admin' ? 'Admin' : state.portal==='counselor' ? 'Counselor' : 'Student';
+  state.loggedIn = true;
+  state.currentPage = 'dashboard';
+  state.leadSearch = '';
+  state.leadsFilter = 'all';
+  render();
+}
+
+function handleLogout() {
+  state.loggedIn = false;
+  state.portal = null;
+  state.selectedLead = null;
+  state.detailOpen = false;
+  state.modalOpen = null;
+  render();
+}
+
+function navigate(page) {
+  state.currentPage = page;
+  state.detailOpen = false;
+  state.selectedLead = null;
+  state.sidebarOpen = false;
+  render();
+}
+
+function toggleSidebar() {
+  state.sidebarOpen = !state.sidebarOpen;
+  render();
+}
+
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  localStorage.setItem('theme', state.theme);
+  render();
+}
+
+function toggleNotif() {
+  // just a visual toggle for now
+}
+
+function filterLeads(status) {
+  state.leadsFilter = status;
+  render();
+}
+
+function filterDocs(cat) {
+  // visual only
+}
+
+function studentSearch(q) {
+  // visual only
+}
+
+function openLeadDetail(id) {
+  state.selectedLead = LEADS.find(l => l.id === id);
+  state.detailOpen = true;
+  render();
+}
+
+function closeDetail() {
+  state.detailOpen = false;
+  state.selectedLead = null;
+  render();
+}
+
+function openModal(type) {
+  state.modalOpen = type;
+  render();
+}
+
+function closeModal() {
+  state.modalOpen = null;
+  render();
+}
+
+function attachEvents() {
+  const loginForm = document.getElementById('loginForm');
+  if (loginForm) loginForm.addEventListener('submit', handleLogin);
+  const loginTabs = document.getElementById('loginTabs');
+  if (loginTabs) {
+    loginTabs.querySelectorAll('.login-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        loginTabs.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+      });
+    });
+  }
+}
+
+// Init
+document.documentElement.setAttribute('data-theme', state.theme);
+render();
+</script>
+</body>
+</html>

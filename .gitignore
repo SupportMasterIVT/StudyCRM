@@ -1,0 +1,17 @@
+node_modules/
+.env
+.env.local
+dist/
+build/
+*.log
+.DS_Store
+.env
+ContextForAI/
+
+# One-time migration/cleanup backups -- can contain real PII and password
+# hashes (e.g. a full pre-delete dump of a counselor record). Never committed.
+server/scripts/migration-backups/
+
+# Internal progress-tracking sheet -- not meant to live in the code repo.
+StudyATW_CRM_Progress_Report.xlsx
+~$StudyATW_CRM_Progress_Report.xlsx

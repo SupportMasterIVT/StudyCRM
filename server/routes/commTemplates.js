@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import { requireAuth, requirePermission } from '../middleware/auth.js';
+import { asyncHandler } from '../middleware/asyncHandler.js';
+import { validate } from '../middleware/validate.js';
+import { listCommTemplates, previewCommTemplate, sendCommTemplate, updateCommTemplate } from '../controllers/commTemplateController.js';
+import { previewCommTemplateSchema, sendCommTemplateSchema, updateCommTemplateSchema } from '../utils/validators/commTemplateValidators.js';
+const router = Router();
+router.use(requireAuth(['employee']));
+router.get('/', asyncHandler(listCommTemplates));
+router.patch('/:id', requirePermission('canEditConfig'), validate(updateCommTemplateSchema), asyncHandler(updateCommTemplate));
+router.post('/:id/preview', validate(previewCommTemplateSchema), asyncHandler(previewCommTemplate));
+router.post('/:id/send', validate(sendCommTemplateSchema), asyncHandler(sendCommTemplate));
+export default router;
