@@ -1,6 +1,6 @@
 import { apiClient } from './client';
 
-export const employeeLogin = (email, password) =>
+export const employeeLogin = (, password) =>
   apiClient.post('/auth/employee/login', { email, password }).then((r) => r.data.data);
 
 export const studentLogin = (email, password) =>
