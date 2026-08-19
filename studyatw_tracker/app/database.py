@@ -1,8 +1,13 @@
 """Database engine and session for StudyATW Tracker."""
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from sqlalchemy.engine import make_url
+from psycopg2 import connect as pg_connect
 import os
+import time
+
+load_dotenv()
 
 DB_PATH = os.environ.get(
     "STUDYATW_DB",
@@ -23,9 +28,25 @@ _using_sqlite = not _database_url
 
 DATABASE_URL = _database_url or f"sqlite:///{DB_PATH}"
 
+# Neon pauses compute after ~5 min idle; the first connect after wake gets its
+# SSL handshake aborted mid-flight. Retry briefly instead of 500-ing the request.
+# ponytail: fixed 3x1s retry, add exponential backoff if connect latencies grow.
+def _retrying_connect():
+    last_error = None
+    for attempt in range(3):
+        try:
+            return pg_connect(_database_url)
+        except Exception as error:  # noqa: BLE001 - any connect failure is retriable here
+            last_error = error
+            time.sleep(1)
+    raise last_error
+
+
 engine = create_engine(
     DATABASE_URL,
     connect_args={"check_same_thread": False} if _using_sqlite else {},
+    creator=_retrying_connect if not _using_sqlite else None,
+    pool_pre_ping=True,
     echo=False,
 )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
